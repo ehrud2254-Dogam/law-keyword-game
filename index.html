@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>의료관계법규 키워드 받기</title>
-<meta name="claude:search" content="물리치료사 의료관계법규(의료법, 의료기사법, 장애인복지법, 노인복지법, 국민건강보험법) 키워드와 뜻을 맞히는 아케이드 게임. 위에서 떨어지는 카드 중 화면 위 키워드에 맞는 뜻만 수신기로 받고 틀린 카드는 피한다. 똥 피하기 스타일의 국가시험 공부용 퀴즈 게임.">
+<title>키워드 받기 게임</title>
+<meta name="claude:search" content="과목별 시험 키워드와 뜻을 맞히는 아케이드 게임. 의료관계법규, 데이터통신, 딥러닝, UNIX 소켓 프로그래밍 중 과목을 고르고, 떨어지는 카드 중 화면 위 키워드에 맞는 뜻만 수신기로 받고 틀린 카드는 피한다. 똥 피하기 스타일의 공부용 퀴즈 게임.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -48,15 +48,43 @@ background:radial-gradient(circle at 20% 10%,#ffffff10 0 2px,transparent 3px) 0 
 button,.pad{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #field{-webkit-user-select:none;user-select:none}
 #menu{display:none}
+#subs{margin-bottom:6px}
+#subs button{font:400 19px "Do Hyeon",sans-serif;border-radius:12px;padding:0 16px}
+#chs button::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:1px}
+.pt{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;z-index:4;pointer-events:none;animation:pt .75s ease-out forwards}
+@keyframes pt{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.fx{position:absolute;z-index:4;pointer-events:none;transform:translate(-50%,-50%);font:400 26px "Do Hyeon",sans-serif;white-space:nowrap;animation:up .9s ease-out forwards}
+.fx.plus{color:var(--lime);text-shadow:0 2px 0 #0007}
+.fx.bad{color:var(--red);font-size:38px;text-shadow:0 2px 0 #0007}
+.fx.miss{color:var(--dim);font-size:18px}
+.fx.combo{font-size:clamp(34px,8vw,58px);color:#fff;text-shadow:0 0 18px var(--lime),0 3px 0 #0008;animation:pop 1.1s ease-out forwards}
+.fx.best{z-index:6;color:var(--lime);text-shadow:0 0 18px #fff8,0 3px 0 #0008;animation-duration:1.6s}
+@keyframes up{from{opacity:1;transform:translate(-50%,-50%)}to{opacity:0;transform:translate(-50%,-150%)}}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}22%{opacity:1;transform:translate(-50%,-50%) scale(1.18)}70%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-75%) scale(1)}}
+.flash{position:absolute;inset:0;z-index:3;pointer-events:none;animation:fade .45s forwards}
+.flash.bad{background:radial-gradient(transparent 35%,#ff5a6e70)}
+.flash.good{background:radial-gradient(transparent 55%,#c8f56038)}
+@keyframes fade{from{opacity:1}to{opacity:0}}
+#field.shake{animation:shake .38s}
+@keyframes shake{20%{translate:-9px 0}40%{translate:8px 0}60%{translate:-5px 0}80%{translate:3px 0}}
+#me.pop{animation:bounce .32s}
+@keyframes bounce{40%{scale:1.22 .82}70%{scale:.95 1.06}}
+#me.hot{filter:drop-shadow(0 0 10px var(--lime)) drop-shadow(0 0 4px #fff)}
+#target.new{animation:tin .35s ease-out}
+@keyframes tin{from{opacity:0;translate:0 10px}}
+.pk{animation:cin .25s ease-out}
+@keyframes cin{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.pt,.flash{display:none}.fx,#field.shake,#me.pop,#target.new,.pk{animation:none}.fx{opacity:0}}
+
 @media(max-width:700px),(pointer:coarse){
  main{padding:10px}
  h1{font-size:26px;margin:0 0 8px}.sub{display:none}
- #chs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}#chs button{flex:none}
+ #chs,#subs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}#chs button,#subs button{flex:none}#subs button{font-size:17px}
  .hud{padding:8px 12px}#target{font-size:22px}.stats b{font-size:22px}
  .pk{font-size:12px;line-height:1.3;padding:5px 7px 5px 11px}.pk.kw{font-size:16px}
  #me{width:64px;height:49px}
  #review{max-height:45%}
- body.playing h1,body.playing #chs,body.playing .help,body.playing #mA,body.playing #mB,body.playing #go{display:none}
+ body.playing h1,body.playing #subs,body.playing #chs,body.playing .help,body.playing #mA,body.playing #mB,body.playing #go{display:none}
  body.playing main{height:100svh;display:flex;flex-direction:column}
  body.playing .bar{margin-bottom:6px}body.playing #pz{flex:1;min-height:40px}
  body.playing #field{flex:1;height:auto;min-height:0}
@@ -67,15 +95,16 @@ button,.pad{touch-action:manipulation;-webkit-user-select:none;user-select:none;
 </head>
 <body>
 <main>
-<h1>법규 받기: 물리치료사 의료관계법규</h1>
+<h1>키워드 받기: <span id="ttl"></span></h1>
 <p class="sub">위 키워드에 맞는 카드만 수신기로 받고, 틀린 카드는 피하세요. 틀린 카드를 받으면 목숨이 하나 줄어듭니다.</p>
+<div class="bar" id="subs" aria-label="과목"></div>
 <div class="bar" id="chs"></div>
 <div class="bar">
   <button id="mA" aria-pressed="true">키워드 → 의미</button>
   <button id="mB" aria-pressed="false">의미 → 키워드</button>
   <button id="go">시작</button>
   <button id="pz">일시정지</button>
-  <button id="menu">범위·모드 바꾸기</button>
+  <button id="menu">과목·범위 바꾸기</button>
 </div>
 <div class="hud">
   <div><div id="targetLbl">이 키워드의 의미를 받아라</div><div id="target">시작을 누르세요</div></div>
@@ -96,7 +125,7 @@ button,.pad{touch-action:manipulation;-webkit-user-select:none;user-select:none;
   <div id="over"><div class="big" id="ovS">0점</div><div id="ovB"></div><div>틀린 것 복습</div><div id="review"></div><button id="again">다시 하기</button></div>
 </div>
 <div class="pad"><button id="L" aria-label="왼쪽">◀</button><button id="R" aria-label="오른쪽">▶</button></div>
-<p class="help">점수가 오를수록 카드가 빨라집니다. 맞는 카드를 놓치면 콤보만 끊기고 다시 떨어집니다. 괄호 안 숫자는 키워드 수, ★ 뒤 숫자는 국가시험 출제 문항 수입니다.</p>
+<p class="help">점수가 오를수록 카드가 빨라집니다. 맞는 카드를 놓치면 콤보만 끊기고 다시 떨어집니다. 괄호 안 숫자는 키워드 수입니다. <span id="hint"></span></p>
 </main>
 <script>
 {
@@ -107,13 +136,44 @@ const D={
 "장애인복지법":[["장애인복지법 목적","장애인 복지와 사회활동 참여증진 → 사회통합"],["장애인","신체적·정신적 장애로 오랫동안 생활에 상당한 제약"],["신체적 장애","주요 외부 신체 기능 장애, 내부기관 장애"],["정신적 장애","발달장애 또는 정신 질환으로 발생하는 장애"],["장애인학대","장애인에 대한 신체·정신·정서·언어·성적 폭력 등"],["장애인복지 기본이념","완전한 사회 참여와 평등을 통한 사회통합"],["중증장애인","장애 정도가 심해 자립이 매우 곤란한 장애인"],["장애인정책종합계획","보건복지부장관이 5년마다 수립"],["장애인정책조정위원회","국무총리 소속, 위원장은 국무총리"],["조정위원회 구성","30명 이내, 위촉위원 1/2 이상 장애인"],["실무위원회 위원장","보건복지부차관"],["장애인의 날","4월 20일, 이후 1주간 장애인 주간"],["장애실태조사","보건복지부장관이 3년마다 실시"],["장애인 등록","시장·군수·구청장에게 등록 → 장애인등록증"],["장애 정도 정밀심사","국민연금공단에 의뢰"],["장애수당","장애로 인한 추가 비용 보전, 생계·의료급여자는 필수"],["보호수당","장애인을 보호하는 보호자에게 지급"],["장애인 거주시설","거주·요양·지원 서비스, 정원 30명 초과 불가"],["장애인 지역사회재활시설","상담·치료·훈련, 일상·여가·사회참여 지원"],["장애인 직업재활시설","특별히 준비된 작업환경에서 직업훈련·직업생활"],["장애인 의료재활시설","입원·통원으로 진단·판정·치료 등 의료재활"],["관련기관 취업제한","최대 10년을 초과하지 못함"]],
 "노인복지법":[["노인복지법 목적","노인 질환 사전예방·조기발견, 노후 생활안정"],["부양의무자","배우자와 직계비속 및 그 배우자"],["보호자 (노인복지법)","부양의무자 또는 업무·고용 관계로 사실상 노인 보호자"],["노인학대","노인에 대한 폭력·경제적 착취·가혹행위·유기·방임"],["노인학대관련범죄","보호자에 의한 65세 이상 노인 학대"],["보건복지증진의 책임","국가와 지방자치단체"],["노인실태조사","3년마다 실시하고 결과를 공표"],["노인의 날","10월 2일 (10월은 경로의 달)"],["어버이날","5월 8일"],["노인복지상담원","특별자치도와 시·군·구에 둠"],["지역봉사지도원","사회적 신망·경험 있는 노인을 위촉"],["노인 건강진단","65세 이상, 2년에 1회 이상"],["건강진단 공고","실시 예정일 14일 전까지"],["노인주거복지시설","양로시설·노인공동생활가정·노인복지주택"],["양로시설","노인 입소, 급식과 일상생활 편의 제공"],["노인공동생활가정","가정 같은 주거여건 + 급식·편의 제공"],["노인복지주택","주거시설 임대, 60세 이상 입소"],["노인의료복지시설","노인요양시설·노인요양공동생활가정"],["노인요양시설","치매·중풍 노인 입소, 급식·요양 제공"],["노인여가복지시설","노인복지관·경로당·노인교실"],["노인복지관","교양·취미·사회참여 정보와 서비스, 60세 이상"],["경로당","지역노인 자율 친목·취미 장소, 65세 이상"],["노인교실","취미·건강·소득 관련 학습프로그램, 60세 이상"],["재가노인복지시설","방문요양·주야간보호·단기보호·방문목욕"],["방문요양서비스","가정 방문해 신체·가사활동 지원"],["주·야간보호서비스","주간·야간 동안 보호시설에 입소시켜 보호"],["단기보호서비스","일시적으로 단기간 입소시켜 보호"],["방문 목욕서비스","목욕장비 갖추고 재가노인 방문 목욕"],["요양보호사","신체·가사활동 지원 전문, 시·도지사 자격시험"],["노인학대 신고","노인보호전문기관 또는 수사기관에"],["청문","사업 폐지 명령 시 시장·군수·구청장이 실시"],["노인 금지행위","구걸시키기, 급여 금품 목적 외 사용 등"]],
 "국민건강보험법":[["국민건강보험법 목적","질병·부상 예방~재활, 출산·사망에 보험급여"],["건강보험사업 관장","보건복지부장관"],["근로자 (건보법)","근로 대가로 보수를 받는 사람, 공무원·교직원 제외"],["사용자 (건보법)","사업주, 공무원 소속 기관장, 사립학교 설립·운영자"],["국민건강보험종합계획","심의위원회 심의 거쳐 5년마다 수립"],["종합계획 수립 기한","시행 전년도 9월 30일까지"],["연도별 시행계획","매년, 전년도 12월 31일까지"],["건강보험정책심의위원회","장관 소속 25명, 위원장은 보건복지부차관"],["가입자의 종류","직장가입자와 지역가입자"],["지역가입자","직장가입자와 그 피부양자를 제외한 가입자"],["피부양자","직장가입자의 배우자·직계존비속·형제자매"],["피부양자 자격취득 신고","90일 이내 신고 시 직장가입자 취득일로 인정"]]};
-const COL={"기초":"#8a94b8","의료법":"#4f8cff","의료기사법":"#ff9f1c","장애인복지법":"#b56cff","노인복지법":"#ff5a6e","국민건강보험법":"#2ec4b6"};
 const Q={"의료법":5,"의료기사법":6,"장애인복지법":4,"노인복지법":4,"국민건강보험법":1};
+const DC={
+"7장 물리 계층":[["DTE","데이터 단말 장비 (컴퓨터, 단말기)"],["DCE","DTE와 전송 매체를 연결하는 장비 (모뎀)"],["접속 규격 4특성","기계적 · 전기적 · 기능적 · 절차적"],["EIA-232","20 Kbps / 15 m, DB-25, 음전압 = 1"],["널 모뎀","모뎀 없이 PC–PC 직결, 송·수신선 교차"],["EIA-449","DB-37 + DB-9 = 46핀, 100 m 이상"],["EIA-530","25핀을 쓰려고 만든 449 변형"],["불균형 (RS-423)","신호선 1 + 공통 접지, 느리고 저렴"],["균형 (RS-422)","두 선의 전압 차로 잡음 상쇄, 빠름"],["X.21","X.25용 물리 계층, 전이중 동기"],["V.35","6 Mbps · 60 m · 34핀"],["HSSI","52 Mbps · 25 m · 50핀 · 차동 ECL"],["USB","계층형 스타, 핫 플러깅"],["IEEE 1394","FireWire, 직렬, 400 Mbps"],["HIPPI","슈퍼컴퓨터용 32/64비트 병렬, 100핀"]],
+"8장 전송 매체":[["UTP","차폐 없음, RJ-45, 최대 100 m"],["STP","쌍마다 금속 박막 + 접지"],["동축 케이블","BNC 커넥터, 차폐 우수"],["광섬유","빛 펄스, 간섭·도청 없음, 감쇄 적음"],["코어","굴절률 높은 빛의 통로"],["클래딩","굴절률 낮음 → 전반사"],["단일 모드 광섬유","코어 9~10 ㎛, 가장 넓은 대역 · 장거리"],["방송 라디오","30 MHz ~ 1 GHz, 다방향"],["지상 마이크로파","지향성 · LOS, 접시 안테나"],["적외선","실내 점대점 전송"],["정지 위성","고도 약 35,863 km, 3~4° 간격"],["백색(열)잡음","전자 열운동, 제거 불가, N = kTW"],["상호 변조 잡음","여러 주파수가 섞여 합·차 주파수 발생"],["누화","다른 채널과 원치 않는 결합"],["충격성 잡음","순간 고진폭, 디지털 오류의 주원인"],["에코","임피던스 변화 지점에서 신호 반사"],["위상 지터","연속적인 위상 변화"],["위상 히트","순간적인 위상 변화"],["라디오 페이딩","전파 세기가 시간에 따라 변함"],["지연 왜곡","주파수별 전달 속도 차이"],["주파수 편이","송신 주파수가 수신부에서 바뀜 (FDM)"],["바이어스 왜곡","변복조기 출력 펄스 길이 왜곡"]],
+"9장 다중화":[["FDM","주파수로 나눔, 보호 대역 필요"],["TDM","시간 슬롯을 번갈아 사용"],["CDM","코드로 나눔, 같은 시간·주파수 공유"],["보호 대역","FDM 채널 사이 간섭 방지용 빈 대역"],["동기식 TDM","슬롯 고정 할당, 빈 슬롯 낭비"],["통계적 TDM","데이터 있는 단말만 동적 할당, 주소 필요"],["확산 대역","넓게 퍼뜨려 잡음·재밍·도청에 강함"],["FHSS","의사 난수 순서로 주파수를 바꿔가며 전송"],["DSSS","1비트를 여러 칩(PN 코드)으로 확산"],["역다중화","고속 1회선 → 저속 여러 회선"],["T1 (DS-1)","1.544 Mbps = 193비트 × 8000"],["E1","2.048 Mbps, 32채널 (데이터 30)"],["DS-0","64 Kbps, 음성 1채널"],["PDH","준동기식, 스터핑 비트로 클럭 차 보정"],["SONET","북미 광 전송 표준, STS-1 = 51.84 Mbps"],["SDH","유럽 광 전송 표준, STM-1 = 155.52 Mbps"],["WDM","한 광섬유에 파장이 다른 빛 여러 개"]],
+"10장 오류·흐름 제어":[["패리티","비트 1개 추가, 짝수 개 오류는 검출 불가"],["블록 합","가로 + 세로 2차원 패리티"],["CRC","Modulo-2(XOR) 나눗셈, 검출력 최강"],["체크섬","1의 보수 합을 다시 보수화"],["CRC-16","x¹⁶ + x¹⁵ + x² + 1"],["CRC-CCITT","x¹⁶ + x¹² + x⁵ + 1, 유럽 표준"],["CRC-32","이더넷, ZMODEM에서 사용"],["ARQ","오류 검출 → 재전송 요청"],["FEC","정정 코드로 수신 측이 직접 정정"],["Stop-and-Wait","1개 보내고 ACK 대기, 효율 최저"],["Go-Back-N","오류 프레임 이후 전부 재전송"],["Selective Repeat","오류 프레임만 재전송"],["해밍 코드","2의 거듭제곱 위치에 패리티, 2^k ≥ m+k+1"],["길쌈 코드","현재 + 과거 입력으로 부호화하는 비블록 코드"],["Xon/Xoff","제어 문자, 수신 측 주도 흐름 제어"],["RTS/CTS","물리 핀 신호, 송신 측 주도 흐름 제어"],["슬라이딩 윈도우","ACK 없이 윈도우 크기만큼 연속 전송"]],
+"11장 데이터 링크":[["회선 경쟁","점대점, 터미널이 회선을 요청"],["폴링","호스트 → 터미널: \"보낼 데이터 있냐?\""],["셀렉션","호스트 → 터미널: \"보낼 테니 받을 준비해라\""],["비동기 전송","시작·정지 비트, 클록 동기화 없음"],["ZMODEM","CRC-32, 이어받기, 패킷 크기 자동 조절"],["BSC","IBM, 문자 중심, 반이중"],["DLE","데이터 속 DLE 앞에 DLE 추가 (투명성)"],["SYN","동기 · 새 프레임 알림"],["ENQ","응답 요청 (스테이션 간 대화)"],["HDLC","비트 중심, 플래그 01111110"],["주국","회선 제어, 명령 송신"],["보조국","응답만, 주국과 세션 1개"],["복합국","명령 + 응답 모두"],["NRM","보조국은 허가(폴)를 받아야 전송"],["ARM","보조국이 허가 없이 전송 가능"],["ABM","복합국끼리 동등, 점대점"],["I 프레임","데이터 + 피기배킹 ACK"],["S 프레임","RR · RNR · REJ · SREJ (감독)"],["U 프레임","링크 제어 (SNRM, SABM…)"],["비트 스터핑","1이 5개 연속이면 뒤에 0 삽입"],["LAPB","X.25, ISDN B채널"],["LAPD","ISDN D채널, 대역 외 신호"],["LAPM","모뎀 (V.42)"],["SLIP","프로토콜 필드 · 오류 제어 없음"],["PPP","CRC 오류 제어, LCP · NCP 협상"]]};
+const DL={
+"7장 MLP·케라스":[["풀 배치","전체 샘플 처리 후 1번 갱신, 안정·느림"],["SGD (온라인)","샘플 1개마다 갱신, 빠르지만 불안정"],["미니 배치","배치 크기마다 갱신, 가장 많이 사용"],["학습률","크면 발산·진동, 작으면 매우 느림"],["모멘텀","이전 이동 방향을 유지해 가속"],["Adagrad","과거 그래디언트 누적 → 학습률 점점 감소"],["RMSprop","누적 대신 지수 이동 평균 (Hinton)"],["Adam","RMSprop + 모멘텀, 가장 많이 씀"],["Keras","파이썬 고수준 API, 백엔드는 TensorFlow"],["케라스 절차","Sequential → add → compile → fit → predict"],["Dense 파라미터 수","입력 수 × 유닛 수 + 유닛 수"],["compile 3요소","손실 함수 · 옵티마이저 · 지표"],["이미지 텐서","(배치, 높이, 너비, 채널) 4D"],["시계열 텐서","(배치, 타임스텝, 특징) 3D"],["하이퍼 매개변수","학습률·은닉층 수·배치 크기처럼 개발자가 정하는 값"],["그리드 검색","모든 조합을 시도, GridSearchCV"],["서브클래싱","Model 상속, call()에서 순방향 계산"]],
+"8장 DNN":[["DNN","은닉층 여러 개, 특징 추출까지 학습"],["그래디언트 소실","역전파 중 그래디언트 → 0, 앞쪽 층 학습 안 됨"],["시그모이드 미분 최댓값","0.25 → 층이 깊으면 그래디언트 소실"],["ReLU","max(0, x), 양수 구간 미분 = 1"],["소프트맥스","출력을 합 1인 확률로, 다중 분류 출력층"],["교차 엔트로피","정답 분포와 예측 분포의 거리"],["CategoricalCrossentropy","다중 분류, 정답이 원-핫"],["SparseCategoricalCrossentropy","다중 분류, 정답이 정수"],["BinaryCrossentropy","이진 분류, 정답 0/1"],["Xavier 초기화","σ = √(1/n_in), sigmoid·tanh용"],["He 초기화","σ = √(2/n_in), ReLU용"],["과잉 적합","훈련 손실은 ↓인데 val_loss가 ↑"],["조기 종료","val_loss 개선 없으면 중단 (EarlyStopping)"],["드롭아웃","학습 중 노드를 랜덤으로 제외"],["L2 규제","손실 + λΣw², 큰 가중치 억제"],["Min-Max 정규화","(x − min) / (max − min) → 0~1"]],
+"9장 CNN":[["CNN","부분 연결 → 파라미터↓, 2D 이미지에 적합"],["커널(필터)","학습되는 가중치, 필터 N개 → 특징맵 N개"],["보폭 (stride)","커널이 이동하는 칸 수"],["valid 패딩","패딩 없음 → 출력이 작아짐"],["same 패딩","0으로 채워 출력 = 입력 크기"],["출력 크기 공식","(N − K + 2P) / S + 1"],["Conv 파라미터 수","(K × K × 입력채널 + 1) × 필터 수"],["풀링","크기 축소, 파라미터 0, 위치 이동에 둔감"],["AlexNet","2012, 5 Conv + 3 FC, GPU 사용"],["네오코그니트론","1980 후쿠시마, CNN의 기원"]],
+"10장 영상 인식":[["CIFAR-10","10부류, 32×32 컬러, 60,000장"],["데이터 증대","회전·이동·확대로 데이터 늘림 (ImageDataGenerator)"],["model.save / load_model","구조·가중치·옵티마이저 상태 저장·복원"],["전이 학습","사전 훈련 모델 재사용 + 동결 + 새 분류기"],["include_top=False","사전 훈련 모델의 출력층(분류기) 제거"],["trainable=False","층 가중치 동결"],["flow_from_directory","폴더에서 이미지를 읽어 배치 생성"],["수용 영역","뉴런마다 이웃과 조금씩 겹치는 입력 영역"]],
+"11장 RNN":[["RNN","이전 은닉 상태를 다음 입력으로, 가중치 공유"],["은닉 상태 식","h_t = tanh(W_xh·x_t + W_hh·h_(t−1) + b)"],["다대일 RNN","여러 입력 → 1 출력 (감정 분석, 주가 예측)"],["다대다 RNN","여러 입력 → 여러 출력 (기계 번역)"],["일대다 RNN","1 입력 → 여러 출력 (이미지 캡션)"],["BPTT","시간 방향으로 펼친 역전파"],["그래디언트 폭증","1보다 큰 값 반복 곱 → 클리핑으로 해결"],["LSTM","셀 상태 + 삭제·입력·출력 게이트"],["삭제(망각) 게이트","이전 기억을 얼마나 남길지 (0~1)"],["셀 상태","장기 기억, 덧셈 갱신으로 소실 완화"],["GRU","2014 Cho, LSTM을 단순화"],["return_sequences=True","모든 타임스텝의 은닉 상태 출력"],["윈도우 샘플","길이 window로 잘라 입력, 다음 값이 정답"]],
+"12장 NLP":[["토큰화","텍스트를 토큰 단위로 분할"],["불용어","i, me, my 같은 의미 없는 빈출어"],["원-핫 벡터","희소, 모든 벡터 직교 → 유사도 표현 불가"],["워드 임베딩","저차원 밀집 벡터, 의미 유사도 표현"],["코사인 유사도","(A·B) / (‖A‖‖B‖), 1이면 같은 방향"],["CBOW","주변 단어 → 중심 단어 예측"],["Skip-gram","중심 단어 → 주변 단어 예측"],["Tokenizer","빈도순으로 단어에 번호 부여"],["pad_sequences","길이 맞추기, 짧으면 0으로 채움"],["Embedding 층","(어휘 크기, 벡터 차원), 2D 입력 → 3D 출력"],["Word2Vec","king − man + woman ≈ queen"]],
+"13장 GPT":[["GPT","디코더만 쓰는 자기 회귀 생성 모델"],["트랜스포머","2017, 셀프 어텐션 + 위치 인코딩 → 병렬"],["셀프 어텐션","단어 간 관계 학습, 순환 없이 병렬"],["어텐션 식","softmax(QKᵀ/√d_k + Mask)·V"],["Q · K · V","묻는 단어 · 비교 대상 · 실제 정보"],["위치 인코딩","sin/cos로 순서 정보를 임베딩에 더함"],["멀티 헤드","어텐션 여러 개 병렬 → 다양한 관점"],["인과 마스크","미래 토큰을 −∞로 가림"],["BPE","자주 나오는 문자 쌍을 병합 (서브워드)"],["자기 회귀","다음 단어 예측 → 입력에 붙여 반복"],["RLHF","사람 선호 → 보상 모델 → PPO로 조정"],["ChatGPT","2022.11.30 공개, RLHF 적용"],["GPT-3","2020, 1,750억 파라미터"],["규모의 법칙","파라미터·데이터·계산량↑ → 성능↑"]]};
+const UX={
+"1장 네트웍 기초":[["트랜스포트 계층 API","Socket(BSD 1982) · WinSock(1992) · TLI(1986)"],["디바이스 드라이버 API","Packet Driver · NDIS · ODI, MAC 프레임 단위"],["ARPANET","1968 미 국방성, 최초 패킷망"],["IP (인터넷 계층)","비연결형 데이터그램, 라우팅"],["이더넷 Type 0x0800","IP 패킷"],["이더넷 Type 0x0806","ARP 패킷"],["IP 클래스 A","첫 비트 0, 첫 바이트 0~127"],["IP 클래스 B","첫 비트 10, 첫 바이트 128~191"],["IP 클래스 C","첫 비트 110, 192~223, 호스트 254개"],["IP 클래스 D","첫 비트 1110, 멀티캐스트"],["서브넷 수 공식","2ⁿ − 2 (n = 서브넷 비트 수)"],["hostid 모두 1","방송 주소"],["ICMP","오류·제어 메시지, ping · traceroute"],["ARP","IP 주소 → MAC 주소 (LAN에 방송)"],["RARP","MAC 주소 → IP 주소"],["Proxy ARP","멀리 있는 호스트 대신 라우터가 응답"],["TCP","연결형, 재전송·순서 보장·흐름제어"],["UDP","비연결형, 오버헤드↓, 방송·멀티캐스트"],["Three-way handshake","SYN → SYN+ACK → ACK"],["Ack Number","다음에 받을 바이트 번호"],["Window 필드","흐름제어용, 바이트 단위"],["DNS","계층적으로 도메인 이름 ↔ IP 변환"],["/etc/hosts","가장 기본적인 호스트 이름 테이블"],["Well-known 포트","1024 이하, /etc/services"],["127.0.0.1","loopback (자기 자신)"],["Stateful 서버","상태 기억, 메시지 짧고 빠름"],["Stateless 서버","매 요청이 독립, 불안정한 망에 적합"],["Iterative 서버","순서대로 하나씩 처리, 구현 단순"],["Concurrent 서버","클라이언트마다 프로세스 생성"],["Apparent Concurrent","프로세스 하나가 select로 동시 처리"],["Presentation 계층","데이터 표현(신택스) 차이 해결"],["Session 계층","세션 설정·관리·해제, 동기 유지"]],
+"2장 소켓 시스템 콜":[["소켓","소프트웨어 통신 접속점"],["소켓 기술자","파일 기술자와 같은 테이블 공유"],["socket() 실패 리턴","−1"],["PF_INET","인터넷 프로토콜 패밀리"],["SOCK_STREAM","TCP 소켓 타입"],["SOCK_DGRAM","UDP 소켓 타입"],["sockaddr_in","family · port · addr · zero[8] (16바이트)"],["sin_zero[8]","16바이트를 맞추는 dummy"],["bzero()","구조체를 0으로 초기화"],["TCP 서버 절차","socket → bind → listen → accept"],["TCP 클라이언트 절차","socket → connect (bind 불필요)"],["bind()","소켓 번호와 소켓 주소를 묶음"],["listen()","연결 대기 큐 크기 지정, 즉시 리턴"],["accept()","새 소켓 번호 리턴, 연결 올 때까지 block"],["connect() 실패 시","close() 후 새 socket()으로 재시도"],["네트웍 바이트 순서","상위 바이트부터 전송"],["htons()","host → network, 2바이트 (포트)"],["htonl()","host → network, 4바이트 (IP 주소)"],["inet_addr()","dotted decimal 문자열 → 32비트 IP"],["inet_ntoa()","32비트 IP → dotted decimal 문자열"],["gethostbyname()","도메인 이름 → hostent (IP 포함)"],["getservbyname()","서비스 이름 → servent (포트)"],["INADDR_ANY","내 컴퓨터 IP를 자동으로 사용"],["sendto()","UDP 송신, 매번 목적지 주소 지정"],["recvfrom()","UDP 수신, 보낸 사람 주소를 받음"],["shutdown(s, 2)","송·수신 모두 종료 (Partial Close)"],["SIGINT","Ctrl-C 시그널"],["SIGURG","긴급 데이터 도착 시그널"],["fork() 리턴 0","자식 프로세스"],["fork() 리턴 > 0","부모 프로세스 (값 = 자식 PID)"],["fork() 후 공유 안 됨","PID, 변수 (각자 복사본)"]],
+"3장 토크":[["토크 프로그램","fork()로 송신(부모) · 수신(자식) 분리"],["readline()","'\\n'까지 한 줄 읽기, EOF면 0 리턴"],["fd 0","표준입력 (키보드)"],["kill(pid, SIGQUIT)","\"exit\" 입력 시 자식 프로세스 종료"],["listen(s, 1)","토크 서버, 1:1 대화"]],
+"4장 select·응용":[["blocking 모드","작업 끝날 때까지 프로세스 멈춤 (기본)"],["non-blocking 모드","결과를 바로 리턴, 멈추지 않음"],["비동기 모드","일단 리턴, 완료되면 나중에 알림"],["select()","여러 소켓 I/O를 한 프로세스로 감시"],["maxfdp1","가장 큰 소켓 번호 + 1"],["select timeout NULL","무한 대기"],["FD_ZERO","모든 비트를 0으로"],["FD_SET","fd 비트를 1로 (감시 추가)"],["FD_CLR","fd 비트를 0으로 (감시 해제)"],["FD_ISSET","fd에 변화 있으면 양수 리턴"],["채팅 서버","s + client_s[] 배열, 받은 메시지 방송"],["exitCheck()","메시지 전체에서 \"exit\" 검색"],["멀티서버","한 프로세스로 echo + daytime 제공"],["멀티서버 daytime 포트","echo 포트 + 1"],["chat_client","select()로 키보드 0 + 소켓 동시 감시"]]};
+const S={"의료관계법규":{g:D,q:Q},"데이터통신":{g:DC},"딥러닝":{g:DL},"UNIX 소켓":{g:UX}};
+const PAL=["#4f8cff","#ff9f1c","#b56cff","#ff5a6e","#2ec4b6","#f7d046","#7ee08a","#8a94b8"];
 const $=id=>document.getElementById(id);
 const F=$("field"),me=$("me");
-let MW=92,on=new Set(Object.keys(D)),mode="A",st="idle",pool=[],cur=null,cards=[],px=0,keys={},spawnT=0,score=0,lives=3,combo=0,wrong=[],last=0,best=0,toastT;
-try{best=+localStorage.getItem("law-best")||0}catch(e){}
-$("chs").innerHTML=Object.keys(D).map(c=>`<button data-c="${c}" aria-pressed="true">${c} (${D[c].length})${Q[c]?" ★"+Q[c]:""}</button>`).join("");
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let subj,G,COL={},MW=92,on,mode="A",st="idle",pool=[],cur=null,cards=[],px=0,keys={},spawnT=0,score=0,lives=3,combo=0,wrong=[],last=0,best=0,toastT;
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+function setSubj(s){
+  if(!S[s])s=Object.keys(S)[0];
+  subj=s;G=S[s].g;COL={};Object.keys(G).forEach((k,i)=>COL[k]=PAL[i%PAL.length]);on=new Set(Object.keys(G));
+  best=+(ls("kw-best-"+s)||(s=="의료관계법규"?ls("law-best"):0))||0;ls("kw-subj",s);
+  $("ttl").textContent=s;
+  $("subs").innerHTML=Object.keys(S).map(k=>`<button data-s="${k}" aria-pressed="${k==s}">${k}</button>`).join("");
+  const q=S[s].q||{};
+  $("chs").innerHTML=Object.keys(G).map(c=>`<button data-c="${c}" aria-pressed="true" style="--c:${COL[c]}">${c} (${G[c].length})${q[c]?" ★"+q[c]:""}</button>`).join("");
+  $("hint").textContent=S[s].q?"★ 뒤 숫자는 국가시험 출제 문항 수입니다.":"";
+}
+$("subs").onclick=e=>{const b=e.target.closest("button");if(b&&st!="play")setSubj(b.dataset.s)};
 $("chs").onclick=e=>{const b=e.target.closest("button");if(!b)return;const c=b.dataset.c;
   if(on.has(c)){if(on.size>1)on.delete(c)}else on.add(c);
   for(const x of $("chs").children)x.setAttribute("aria-pressed",on.has(x.dataset.c))};
@@ -122,9 +182,16 @@ const setMode=m=>{mode=m;$("mA").setAttribute("aria-pressed",m=="A");$("mB").set
 $("mA").onclick=()=>setMode("A");$("mB").onclick=()=>setMode("B");
 const W=()=>F.clientWidth,H=()=>F.clientHeight;
 const toast=t=>{$("toast").textContent=t;$("toast").classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>$("toast").classList.remove("on"),1800)};
-const hud=()=>{$("sc").textContent=score;$("cb").textContent=combo;$("lv").textContent="♥".repeat(lives)+"♡".repeat(3-lives)};
+const hud=()=>{$("sc").textContent=score;$("cb").textContent=combo;$("lv").textContent="♥".repeat(lives)+"♡".repeat(Math.max(0,3-lives))};
 const shown=p=>mode=="A"?p[0]:p[1], falling=p=>mode=="A"?p[1]:p[0];
-function next(){cur=pool[Math.random()*pool.length|0];$("target").textContent=shown(cur);
+// ── 이펙트 ──
+const replay=(el,cls,ms)=>{el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);if(ms)setTimeout(()=>el.classList.remove(cls),ms)};
+function burst(x,y,colors,n){if(RM)return;for(let i=0;i<n;i++){const p=document.createElement("i"),a=Math.random()*Math.PI*2,d=35+Math.random()*70;
+  p.className="pt";p.style.cssText=`left:${x}px;top:${y}px;background:${colors[i%colors.length]};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-35}px`;
+  F.appendChild(p);setTimeout(()=>p.remove(),750)}}
+function fx(cls,text,x,y,ms=900){const e=document.createElement("div");e.className="fx "+cls;e.textContent=text;e.style.left=x+"px";e.style.top=y+"px";F.appendChild(e);setTimeout(()=>e.remove(),ms)}
+function glow(cls){const e=document.createElement("div");e.className="flash "+cls;F.appendChild(e);setTimeout(()=>e.remove(),450)}
+function next(){cur=pool[Math.random()*pool.length|0];$("target").textContent=shown(cur);replay($("target"),"new");
   for(const c of cards)c.el.remove();cards=[];spawnT=.3}
 function spawn(){
   const hasOk=cards.some(c=>c.ok);
@@ -134,8 +201,7 @@ function spawn(){
   if(!ok){const same=pool.filter(q=>q!==cur&&q[2]==cur[2]&&!cards.some(c=>c.p===q));
     const any=pool.filter(q=>q!==cur&&!cards.some(c=>c.p===q));
     const src=same.length&&Math.random()<.7?same:any;if(!src.length)return;p=src[Math.random()*src.length|0]}
-  // 레인: 카드끼리 가로로 절대 겹치지 않게 칸을 나눠 떨어뜨림
-  // 양쪽 구석(바구니 반 폭+여유)은 카드가 안 떨어지는 안전지대
+  // 레인: 카드끼리 가로로 겹치지 않게 칸을 나눔, 양쪽 구석은 안전지대
   const m=MW/2+8,iw=W()-2*m,n=Math.max(2,Math.floor(iw/(mode=="A"?240:170))),lw=iw/n;
   const free=[...Array(n).keys()].filter(i=>!cards.some(c=>c.lane==i&&c.y<40));
   if(!free.length)return;
@@ -147,9 +213,15 @@ const place=c=>c.el.style.transform=`translate(${c.x}px,${c.y}px)`;
 const speed=()=>45+Math.min(score,600)*.12;
 function flash(cls){me.classList.add(cls);setTimeout(()=>me.classList.remove(cls),350)}
 function catchIt(c){
-  if(c.ok){combo++;score+=10+Math.min(combo,10)*2;flash("good");toast(combo>1?`정답! 콤보 ${combo}`:"정답!");next()}
-  else{lives--;combo=0;flash("hit");wrong.push([c.p,cur]);
-    toast(`✗ ${c.p[0]} = ${c.p[1]}`);c.el.remove();cards.splice(cards.indexOf(c),1);
+  const x=px+MW/2,y=H()-14-MW*.6;
+  if(c.ok){combo++;const g=10+Math.min(combo,10)*2;score+=g;flash("good");replay(me,"pop",320);glow("good");
+    burst(x,y,["#c8f560","#ffffff",COL[c.p[2]]],combo>=5?24:14);fx("plus","+"+g,x,y-24);
+    if(combo==3||combo%5==0){fx("combo",`콤보 ${combo}!`,W()/2,H()*.38,1100);burst(W()/2,H()*.38,PAL,combo>=10?36:22)}
+    else toast(combo>1?`정답! 콤보 ${combo}`:"정답!");
+    me.classList.toggle("hot",combo>=5);next()}
+  else{lives--;combo=0;flash("hit");replay(F,"shake",400);glow("bad");fx("bad","✗",x,y-24);me.classList.remove("hot");
+    try{navigator.vibrate&&navigator.vibrate(90)}catch(e){}
+    wrong.push([c.p,cur]);toast(`✗ ${c.p[0]} = ${c.p[1]}`);c.el.remove();cards.splice(cards.indexOf(c),1);
     if(lives<=0)end()}
   hud()}
 function loop(t){
@@ -161,20 +233,23 @@ function loop(t){
   const v=speed(),top=H()-14-MW*.6,cx=px+MW/2;
   for(const c of [...cards]){c.y+=v*dt;place(c);
     if(c.y+c.h>=top&&c.y+c.h<=top+30&&cx>c.x+4&&cx<c.x+c.w-4){catchIt(c);if(st!="play")return;continue}
-    if(c.y>H()){c.el.remove();cards.splice(cards.indexOf(c),1);if(c.ok){combo=0;hud();toast("놓쳤다! 다시 떨어져요")}}}
+    if(c.y>H()){c.el.remove();cards.splice(cards.indexOf(c),1);
+      if(c.ok){combo=0;me.classList.remove("hot");hud();fx("miss","놓침",c.x+c.w/2,H()-40);toast("놓쳤다! 다시 떨어져요")}}}
   requestAnimationFrame(loop)}
 function start(){
-  pool=[];for(const c of on)for(const p of D[c])pool.push([p[0],p[1],c]);
+  pool=[];for(const c of on)for(const p of G[c])pool.push([p[0],p[1],c]);
   if(pool.length<3)return;
-  score=0;lives=3;combo=0;wrong=[];hud();$("over").classList.remove("on");$("msg").style.display="none";
+  score=0;lives=3;combo=0;wrong=[];hud();me.classList.remove("hot");$("over").classList.remove("on");$("msg").style.display="none";
   document.body.classList.add("playing");scrollTo(0,0);MW=me.getBoundingClientRect().width;px=(W()-MW)/2;st="play";$("pz").textContent="일시정지";next();last=performance.now();requestAnimationFrame(loop)}
-function end(){st="over";
-  if(score>best){best=score;try{localStorage.setItem("law-best",best)}catch(e){}}
-  $("ovS").textContent=score+"점";$("ovB").textContent="최고 기록 "+best+"점";
-  $("review").innerHTML=wrong.length?wrong.map(([g,t])=>`<div>받은 것: <b></b> = <span></span><br>정답: <b></b> = <span></span></div>`).join(""):"<div>틀린 것 없음!</div>";
+function end(){st="over";me.classList.remove("hot");
+  const nb=score>best&&score>0;
+  if(nb){best=score;ls("kw-best-"+subj,best)}
+  $("ovS").textContent=score+"점";$("ovB").textContent=(nb?"최고 기록 갱신! ":"최고 기록 ")+best+"점 · "+subj;
+  $("review").innerHTML=wrong.length?wrong.map(()=>`<div>받은 것: <b></b> = <span></span><br>정답: <b></b> = <span></span></div>`).join(""):"<div>틀린 것 없음!</div>";
   [...$("review").children].forEach((d,i)=>{if(!wrong.length)return;const [g,t]=wrong[i],b=d.querySelectorAll("b"),s=d.querySelectorAll("span");
     b[0].textContent=g[0];s[0].textContent=g[1];b[1].textContent=t[0];s[1].textContent=t[1]});
-  $("over").classList.add("on")}
+  $("over").classList.add("on");
+  if(nb){fx("combo best","최고 기록!",W()/2,H()*.18,1600);burst(W()/2,H()*.18,PAL,40)}}
 function pause(){if(st=="play"){st="pause";$("pz").textContent="계속";$("msg").style.display="";$("msg").firstElementChild.textContent="일시정지"}
   else if(st=="pause"){st="play";$("pz").textContent="일시정지";$("msg").style.display="none";last=performance.now();requestAnimationFrame(loop)}}
 $("go").onclick=start;$("again").onclick=start;$("pz").onclick=pause;
@@ -185,6 +260,7 @@ addEventListener("keyup",e=>keys[e.key]=0);
 F.addEventListener("pointermove",e=>{if(st!="play")return;const r=F.getBoundingClientRect();px=Math.max(0,Math.min(W()-MW,e.clientX-r.left-MW/2))});
 F.addEventListener("pointerdown",e=>{const r=F.getBoundingClientRect();if(st=="play")px=Math.max(0,Math.min(W()-MW,e.clientX-r.left-MW/2))});
 for(const k of ["L","R"]){const b=$(k);b.onpointerdown=e=>{e.preventDefault();keys[k]=1};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>keys[k]=0}
+setSubj(ls("kw-subj")||"의료관계법규");
 MW=me.getBoundingClientRect().width;px=(W()-MW)/2;me.style.transform=`translateX(${px}px)`;hud();
 }
 </script>
