@@ -139,7 +139,7 @@ function spawn(){
   let x,tries=0;do{x=Math.random()*(W()-w)}while(tries++<8&&cards.some(c=>c.y<c.h+20&&Math.abs(c.x-x)<w));
   const c={el,p,ok:p===cur,x,y:-el.offsetHeight,w,h:el.offsetHeight};c.y=-c.h;cards.push(c);place(c)}
 const place=c=>c.el.style.transform=`translate(${c.x}px,${c.y}px)`;
-const speed=()=>70+Math.min(score,600)*.22;
+const speed=()=>45+Math.min(score,600)*.12;
 function flash(cls){me.classList.add(cls);setTimeout(()=>me.classList.remove(cls),350)}
 function catchIt(c){
   if(c.ok){combo++;score+=10+Math.min(combo,10)*2;flash("good");toast(combo>1?`정답! 콤보 ${combo}`:"정답!");next()}
@@ -152,7 +152,7 @@ function loop(t){
   const dt=Math.min(.05,(t-last)/1000||0);last=t;
   const mv=(keys.ArrowLeft||keys.a||keys.A||keys.L?-1:0)+(keys.ArrowRight||keys.d||keys.D||keys.R?1:0);
   px=Math.max(0,Math.min(W()-92,px+mv*420*dt));me.style.transform=`translateX(${px}px)`;
-  spawnT-=dt;if(spawnT<=0&&cards.length<4){spawn();spawnT=Math.max(.7,1.5-score/500)}
+  spawnT-=dt;if(spawnT<=0&&cards.length<4){spawn();spawnT=Math.max(1,1.9-score/600)}
   const v=speed(),top=H()-14-56;
   for(const c of [...cards]){c.y+=v*dt;place(c);
     if(c.y+c.h>=top&&c.y+c.h<=top+30&&c.x+c.w>px+10&&c.x<px+82){catchIt(c);if(st!="play")return;continue}
