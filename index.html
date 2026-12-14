@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>의료관계법규 키워드 받기</title>
+<meta name="claude:search" content="물리치료사 의료관계법규(의료법, 의료기사법, 장애인복지법, 노인복지법, 국민건강보험법) 키워드와 뜻을 맞히는 아케이드 게임. 위에서 떨어지는 카드 중 화면 위 키워드에 맞는 뜻만 수신기로 받고 틀린 카드는 피한다. 똥 피하기 스타일의 국가시험 공부용 퀴즈 게임.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#0b1f4b,#070f26);--panel:light-dark(#13306e,#0d1b40);--ink:#f2f6ff;--dim:#a9b8e0;--lime:#c8f560;--red:#ff5a6e;--card:#f7f9ff;--cardink:#0b1f4b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font:400 clamp(30px,6vw,46px)/1.05 "Do Hyeon",sans-serif;margin:4px 0 4px}
+.sub{color:var(--dim);margin:0 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+button{font:inherit;min-height:44px;padding:0 14px;border-radius:10px;border:2px solid #3a5aa8;background:var(--panel);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+button[aria-pressed=true]{background:var(--lime);color:#0b1f4b;border-color:var(--lime);font-weight:700}
+.hud{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--panel);border-radius:14px 14px 0 0;padding:12px 16px}
+#target{font:400 clamp(22px,4.6vw,34px)/1.15 "Do Hyeon",sans-serif;color:var(--lime);overflow-wrap:anywhere}
+#targetLbl{font-size:13px;color:var(--dim)}
+.stats{text-align:right;font-size:15px;white-space:nowrap}
+.stats b{font:400 26px "Do Hyeon",sans-serif}
+#field{position:relative;height:min(68vh,620px);min-height:420px;overflow:hidden;touch-action:none;border-radius:0 0 14px 14px;
+background:radial-gradient(circle at 20% 10%,#ffffff10 0 2px,transparent 3px) 0 0/90px 90px,radial-gradient(circle at 70% 60%,#ffffff0d 0 1.5px,transparent 2.5px) 0 0/130px 130px,linear-gradient(#0f2a62,#081638)}
+#field::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;background:repeating-linear-gradient(90deg,#3a5aa8 0 18px,#2a4690 18px 36px)}
+.pk{position:absolute;top:0;left:0;width:var(--w);padding:8px 10px 8px 14px;background:var(--card);color:var(--cardink);border-radius:8px;font-size:14px;line-height:1.35;font-weight:700;box-shadow:0 4px 0 #00000040;will-change:transform}
+.pk::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;border-radius:8px 0 0 8px;background:var(--c)}
+.pk.kw{font:400 20px "Do Hyeon",sans-serif;text-align:center}
+.pk.ok{background:var(--lime)}.pk.bad{background:var(--red);color:#fff}
+#me{position:absolute;bottom:14px;left:0;width:92px;height:70px;will-change:transform;transition:filter .2s}
+#me.hit{filter:drop-shadow(0 0 12px var(--red))}#me.good{filter:drop-shadow(0 0 14px var(--lime))}
+#msg{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);text-align:center;width:min(90%,520px);pointer-events:none}
+#msg .big{font:400 clamp(26px,5vw,38px)/1.1 "Do Hyeon",sans-serif}
+#toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#000a;padding:6px 14px;border-radius:20px;font-size:15px;opacity:0;transition:opacity .25s;width:max-content;max-width:92%;text-align:center}
+#toast.on{opacity:1}
+#over{position:absolute;inset:0;background:#081638ee;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center}
+#over.on{display:flex}
+#over .big{font:400 44px/1 "Do Hyeon",sans-serif;color:var(--lime)}
+#review{max-height:38%;overflow:auto;text-align:left;width:min(100%,560px);font-size:14px;background:#ffffff10;border-radius:10px;padding:8px 12px}
+#review div{padding:4px 0;border-bottom:1px solid #ffffff18}#review b{color:var(--lime)}
+.pad{display:none;gap:10px;margin-top:10px}.pad button{flex:1;font-size:22px;min-height:56px}
+@media(pointer:coarse){.pad{display:flex}}
+.help{color:var(--dim);font-size:14px;margin-top:12px}
+.pk{z-index:1}#me{z-index:2}#msg,#toast{z-index:3}#over{z-index:5}
+button,.pad{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#field{-webkit-user-select:none;user-select:none}
+#menu{display:none}
+@media(max-width:700px),(pointer:coarse){
+ main{padding:10px}
+ h1{font-size:26px;margin:0 0 8px}.sub{display:none}
+ #chs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}#chs button{flex:none}
+ .hud{padding:8px 12px}#target{font-size:22px}.stats b{font-size:22px}
+ .pk{font-size:13px;padding:6px 8px 6px 12px}.pk.kw{font-size:18px}
+ #review{max-height:45%}
+ body.playing h1,body.playing #chs,body.playing .help,body.playing #mA,body.playing #mB,body.playing #go{display:none}
+ body.playing main{height:100svh;display:flex;flex-direction:column}
+ body.playing .bar{margin-bottom:6px}body.playing #pz{flex:1;min-height:40px}
+ body.playing #field{flex:1;height:auto;min-height:0}
+ body.playing #menu{display:block}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>법규 받기: 물리치료사 의료관계법규</h1>
+<p class="sub">위 키워드에 맞는 카드만 수신기로 받고, 틀린 카드는 피하세요. 틀린 카드를 받으면 목숨이 하나 줄어듭니다.</p>
+<div class="bar" id="chs"></div>
+<div class="bar">
+  <button id="mA" aria-pressed="true">키워드 → 의미</button>
+  <button id="mB" aria-pressed="false">의미 → 키워드</button>
+  <button id="go">시작</button>
+  <button id="pz">일시정지</button>
+  <button id="menu">범위·모드 바꾸기</button>
+</div>
+<div class="hud">
+  <div><div id="targetLbl">이 키워드의 의미를 받아라</div><div id="target">시작을 누르세요</div></div>
+  <div class="stats">점수 <b id="sc">0</b><br><span id="lv">♥♥♥</span> · 콤보 <span id="cb">0</span></div>
+</div>
+<div id="field">
+  <div id="toast"></div>
+  <div id="msg"><div class="big">시작을 눌러 수신 대기</div><div>←/→ 또는 A/D 키, 마우스·손가락 드래그로 이동<br>Space: 시작 · P: 일시정지</div></div>
+  <svg id="me" viewBox="0 0 92 70" aria-label="수신기">
+    <path d="M6 8 Q46 46 86 8" fill="none" stroke="#c8f560" stroke-width="6" stroke-linecap="round"/>
+    <path d="M14 14 Q46 40 78 14 Z" fill="#c8f56044"/>
+    <line x1="46" y1="30" x2="46" y2="42" stroke="#c8f560" stroke-width="4"/>
+    <rect x="22" y="40" width="48" height="26" rx="9" fill="#f2f6ff"/>
+    <circle cx="37" cy="53" r="4.5" fill="#0b1f4b"/><circle cx="55" cy="53" r="4.5" fill="#0b1f4b"/>
+    <circle cx="38.5" cy="51.5" r="1.4" fill="#fff"/><circle cx="56.5" cy="51.5" r="1.4" fill="#fff"/>
+    <path d="M41 60 Q46 64 51 60" stroke="#0b1f4b" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </svg>
+  <div id="over"><div class="big" id="ovS">0점</div><div id="ovB"></div><div>틀린 것 복습</div><div id="review"></div><button id="again">다시 하기</button></div>
+</div>
+<div class="pad"><button id="L" aria-label="왼쪽">◀</button><button id="R" aria-label="오른쪽">▶</button></div>
+<p class="help">점수가 오를수록 카드가 빨라집니다. 맞는 카드를 놓치면 콤보만 끊기고 다시 떨어집니다. 괄호 안 숫자는 키워드 수, ★ 뒤 숫자는 국가시험 출제 문항 수입니다.</p>
+</main>
+<script>
+{
+const D={
+"기초":[["법률","국민의 권리·의무를 규정하는 가장 중요한 법규"],["시행령","대통령령, 법률이 위임한 사항을 구체화"],["시행규칙","보건복지부령, 행정 절차·실무 기준"],["\"할 수 있다\"","해도 되고 안 해도 되는 선택"],["\"하여야 한다\"","무조건 해야 하는 의무"],["시·도지사","특별시장·광역시장·도지사 등 광역자치단체장 통칭"]],
+"의료법":[["의료법 목적","국민의료에 필요한 사항 규정, 국민 건강 보호·증진"],["의료인","의사·치과의사·한의사·조산사·간호사"],["조산사의 임무","조산과 임산부·신생아 보건·양호지도"],["의원급 의료기관","주로 외래환자 대상 (의원·치과의원·한의원)"],["병원급 의료기관","주로 입원환자 대상 (병원·요양병원·종합병원 등)"],["병원·요양병원 병상","30개 이상의 병상 또는 요양병상"],["종합병원 병상","100개 이상의 병상"],["종합병원 300병상 초과","9개 이상 진료과목, 과목마다 전속 전문의"],["종합병원 100~300병상","7개 이상 진료과목"],["상급종합병원","보건복지부장관 지정, 20개 이상 진료과목, 3년마다 평가"],["전문병원","병원급 중 특정 질환에 난이도 높은 의료행위"],["간호·간병통합서비스","보호자 상주 없이 간호사 등이 포괄 제공하는 입원서비스"],["조산사 면허 요건","간호사 면허 + 1년간 조산 수습과정"],["의료인 면허 대여","5년 이하 징역 또는 5천만원 이하 벌금"],["면허 조건","3년 이내 특정 지역·특정 업무 종사 조건"],["진료거부 금지","정당한 사유 없이 진료·조산 요청 거부 못함"],["의료기재 압류 금지","의료 업무에 필요한 기구·약품은 압류 못함"],["세탁물 처리","신고한 자가 아니면 의료기관 세탁물 처리 불가"],["진단서 작성","직접 진찰·검안한 의사·치과의사·한의사만"],["48시간","최종 진료 후 이 시간 안에 사망 시 재진료 없이 진단서 발급"],["출생·사망·사산 증명서","직접 조산한 의사·한의사·조산사만 발급"],["보존 10년","진료기록부, 수술기록"],["보존 5년","환자 명부, 검사기록, 방사선 사진, 간호·조산기록부"],["보존 3년","진단서 등의 부본"],["보존 2년","처방전"],["변사체 신고","사체 소재지 관할 경찰서장에게 신고"],["무면허 의료행위 예외","외국 면허 소지자, 의료봉사·연구, 전공 학생"],["의원·한의원·조산원 개설","시장·군수·구청장에게 신고"],["병원급 의료기관 개설","시·도지사의 허가"],["원격의료","정보통신기술로 먼 곳 의료인에게 지식·기술 지원"],["부속 의료기관","직원·가족 건강관리를 위해 개설하는 의료기관"],["요양병원 입원 대상","노인성 질환자, 만성질환자, 수술·상해 후 회복기 환자"],["폐업·휴업 신고","1개월 이상 휴업 시 시장·군수·구청장에게"],["진료기록부 이관","폐업·휴업 시 관할 보건소장에게 넘김"],["당직의료인 (병원)","입원환자 200명까지 의사 1명, 간호사 2명"],["의료법인 설립","시·도지사의 허가"],["의료법인 부대사업","장례식장·부설주차장 등, 시·도지사에게 신고"],["의료법인 허가 취소","설립 후 2년 안에 의료기관 미개설 등"],["의료기관 인증 유효기간","4년 (조건부인증은 1년)"],["개설 허가 취소","개설 후 3개월 이내 정당한 사유 없이 업무 미시작 등"],["의료인 면허 취소","자격정지 3회 이상, 면허 대여, 부정 합격 등"],["의료인 자격정지","1년 범위, 품위 손상·진단서 허위 작성 등"]],
+"의료기사법":[["의료기사법 목적","의료기사 등의 자격·면허 규정, 국민 보건·의료 향상"],["의료기사","의사·치과의사 지도 아래 진료나 의화학적 검사에 종사"],["보건의료정보관리사","의료·보건지도 기록과 정보의 분류·관리"],["안경사","안경 조제·판매, 콘택트렌즈 판매 (의료기사 아님)"],["의료기사의 종류","임상병리·방사선·물리치료·작업치료·치과기공·치과위생"],["임상병리사","각종 화학적·생리학적 검사"],["방사선사","방사선 취급·검사, 관련 기기 관리"],["물리치료사","신체 교정 및 재활을 위한 물리요법적 치료"],["작업치료사","기능장애 회복을 위한 작업요법적 치료"],["치과기공사","보철물 제작·수리·가공"],["치과위생사","치아·구강질환 예방과 위생 관리"],["도수치료","기구나 약물 없이 손으로 하는 치료"],["결격사유","정신질환자, 마약류 중독자, 피성년·피한정후견인 등"],["피성년후견인","사무 처리 능력이 지속적으로 결여된 사람"],["피한정후견인","사무 처리 능력이 부족한 사람 (어느 정도 가능)"],["국가시험 시행","해마다 1회 이상, 보건복지부장관"],["국가시험 공고","시험일 90일 전까지 (장소는 30일 전)"],["물리치료사 현장실습","임상실습 최소 640시간"],["국가시험 합격 기준","필기 과목별 40%↑·총점 60%↑, 실기 60%↑"],["응시제한 1회","대화·손동작 의사소통, 허용 안 된 자료 소지"],["응시제한 2회","남의 답안 엿보기, 답안 알려주기"],["응시제한 3회","대리시험, 시험문제 사전 유출"],["무면허 업무 예외","면허 교육과정 실습 중인 학생"],["면허 대여 (의료기사)","3년 이하 징역 또는 3천만원 이하 벌금"],["비밀누설 금지","업무상 비밀 누설, 고소가 있어야 공소 제기"],["명칭 사용 금지 위반","면허 없이 의료기사 명칭 사용 → 500만원 이하 벌금"],["실태·취업상황 신고","최초 면허 후 3년마다 보건복지부장관에게"],["실태 허위 신고","100만원 이하 과태료"],["중앙회","면허 종류별로 전국 조직을 가진 법인 단체"],["중앙회 지부 설치","설립 등기 후 3주일 이내"],["윤리위원회","위원장 포함 11명, 임기 3년"],["보수교육 시간","매년 8시간 이상"],["보수교육 면제","대학원 보건의료 전공자, 군 복무자, 신규 면허자"],["보수교육 유예","해당 연도 6개월 이상 업무 미종사"],["유예 후 보수교육","1년 12시간, 2년 16시간, 3년↑ 20시간"],["보수교육 서류 보존","3년 동안 보존"],["면허 재발급 제한","면허 대여 등으로 취소 시 1년 이내 재발급 불가"],["의료기사 자격정지","6개월 이내 기간"],["자격정지 시효","사유 발생일부터 5년 지나면 처분 못함"],["품위손상행위","업무 범위 이탈, 지도 없이 업무, 검사 결과 허위 판시"],["양벌규정","행위자 외에 법인·개인에게도 벌금"]],
+"장애인복지법":[["장애인복지법 목적","장애인 복지와 사회활동 참여증진 → 사회통합"],["장애인","신체적·정신적 장애로 오랫동안 생활에 상당한 제약"],["신체적 장애","주요 외부 신체 기능 장애, 내부기관 장애"],["정신적 장애","발달장애 또는 정신 질환으로 발생하는 장애"],["장애인학대","장애인에 대한 신체·정신·정서·언어·성적 폭력 등"],["장애인복지 기본이념","완전한 사회 참여와 평등을 통한 사회통합"],["중증장애인","장애 정도가 심해 자립이 매우 곤란한 장애인"],["장애인정책종합계획","보건복지부장관이 5년마다 수립"],["장애인정책조정위원회","국무총리 소속, 위원장은 국무총리"],["조정위원회 구성","30명 이내, 위촉위원 1/2 이상 장애인"],["실무위원회 위원장","보건복지부차관"],["장애인의 날","4월 20일, 이후 1주간 장애인 주간"],["장애실태조사","보건복지부장관이 3년마다 실시"],["장애인 등록","시장·군수·구청장에게 등록 → 장애인등록증"],["장애 정도 정밀심사","국민연금공단에 의뢰"],["장애수당","장애로 인한 추가 비용 보전, 생계·의료급여자는 필수"],["보호수당","장애인을 보호하는 보호자에게 지급"],["장애인 거주시설","거주·요양·지원 서비스, 정원 30명 초과 불가"],["장애인 지역사회재활시설","상담·치료·훈련, 일상·여가·사회참여 지원"],["장애인 직업재활시설","특별히 준비된 작업환경에서 직업훈련·직업생활"],["장애인 의료재활시설","입원·통원으로 진단·판정·치료 등 의료재활"],["관련기관 취업제한","최대 10년을 초과하지 못함"]],
+"노인복지법":[["노인복지법 목적","노인 질환 사전예방·조기발견, 노후 생활안정"],["부양의무자","배우자와 직계비속 및 그 배우자"],["보호자 (노인복지법)","부양의무자 또는 업무·고용 관계로 사실상 노인 보호자"],["노인학대","노인에 대한 폭력·경제적 착취·가혹행위·유기·방임"],["노인학대관련범죄","보호자에 의한 65세 이상 노인 학대"],["보건복지증진의 책임","국가와 지방자치단체"],["노인실태조사","3년마다 실시하고 결과를 공표"],["노인의 날","10월 2일 (10월은 경로의 달)"],["어버이날","5월 8일"],["노인복지상담원","특별자치도와 시·군·구에 둠"],["지역봉사지도원","사회적 신망·경험 있는 노인을 위촉"],["노인 건강진단","65세 이상, 2년에 1회 이상"],["건강진단 공고","실시 예정일 14일 전까지"],["노인주거복지시설","양로시설·노인공동생활가정·노인복지주택"],["양로시설","노인 입소, 급식과 일상생활 편의 제공"],["노인공동생활가정","가정 같은 주거여건 + 급식·편의 제공"],["노인복지주택","주거시설 임대, 60세 이상 입소"],["노인의료복지시설","노인요양시설·노인요양공동생활가정"],["노인요양시설","치매·중풍 노인 입소, 급식·요양 제공"],["노인여가복지시설","노인복지관·경로당·노인교실"],["노인복지관","교양·취미·사회참여 정보와 서비스, 60세 이상"],["경로당","지역노인 자율 친목·취미 장소, 65세 이상"],["노인교실","취미·건강·소득 관련 학습프로그램, 60세 이상"],["재가노인복지시설","방문요양·주야간보호·단기보호·방문목욕"],["방문요양서비스","가정 방문해 신체·가사활동 지원"],["주·야간보호서비스","주간·야간 동안 보호시설에 입소시켜 보호"],["단기보호서비스","일시적으로 단기간 입소시켜 보호"],["방문 목욕서비스","목욕장비 갖추고 재가노인 방문 목욕"],["요양보호사","신체·가사활동 지원 전문, 시·도지사 자격시험"],["노인학대 신고","노인보호전문기관 또는 수사기관에"],["청문","사업 폐지 명령 시 시장·군수·구청장이 실시"],["노인 금지행위","구걸시키기, 급여 금품 목적 외 사용 등"]],
+"국민건강보험법":[["국민건강보험법 목적","질병·부상 예방~재활, 출산·사망에 보험급여"],["건강보험사업 관장","보건복지부장관"],["근로자 (건보법)","근로 대가로 보수를 받는 사람, 공무원·교직원 제외"],["사용자 (건보법)","사업주, 공무원 소속 기관장, 사립학교 설립·운영자"],["국민건강보험종합계획","심의위원회 심의 거쳐 5년마다 수립"],["종합계획 수립 기한","시행 전년도 9월 30일까지"],["연도별 시행계획","매년, 전년도 12월 31일까지"],["건강보험정책심의위원회","장관 소속 25명, 위원장은 보건복지부차관"],["가입자의 종류","직장가입자와 지역가입자"],["지역가입자","직장가입자와 그 피부양자를 제외한 가입자"],["피부양자","직장가입자의 배우자·직계존비속·형제자매"],["피부양자 자격취득 신고","90일 이내 신고 시 직장가입자 취득일로 인정"]]};
+const COL={"기초":"#8a94b8","의료법":"#4f8cff","의료기사법":"#ff9f1c","장애인복지법":"#b56cff","노인복지법":"#ff5a6e","국민건강보험법":"#2ec4b6"};
+const Q={"의료법":5,"의료기사법":6,"장애인복지법":4,"노인복지법":4,"국민건강보험법":1};
+const $=id=>document.getElementById(id);
+const F=$("field"),me=$("me");
+let on=new Set(Object.keys(D)),mode="A",st="idle",pool=[],cur=null,cards=[],px=0,keys={},spawnT=0,score=0,lives=3,combo=0,wrong=[],last=0,best=0,toastT;
+try{best=+localStorage.getItem("law-best")||0}catch(e){}
+$("chs").innerHTML=Object.keys(D).map(c=>`<button data-c="${c}" aria-pressed="true">${c} (${D[c].length})${Q[c]?" ★"+Q[c]:""}</button>`).join("");
+$("chs").onclick=e=>{const b=e.target.closest("button");if(!b)return;const c=b.dataset.c;
+  if(on.has(c)){if(on.size>1)on.delete(c)}else on.add(c);
+  for(const x of $("chs").children)x.setAttribute("aria-pressed",on.has(x.dataset.c))};
+const setMode=m=>{mode=m;$("mA").setAttribute("aria-pressed",m=="A");$("mB").setAttribute("aria-pressed",m=="B");
+  $("targetLbl").textContent=m=="A"?"이 키워드의 의미를 받아라":"이 설명에 맞는 키워드를 받아라"};
+$("mA").onclick=()=>setMode("A");$("mB").onclick=()=>setMode("B");
+const W=()=>F.clientWidth,H=()=>F.clientHeight;
+const toast=t=>{$("toast").textContent=t;$("toast").classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>$("toast").classList.remove("on"),1800)};
+const hud=()=>{$("sc").textContent=score;$("cb").textContent=combo;$("lv").textContent="♥".repeat(lives)+"♡".repeat(3-lives)};
+const shown=p=>mode=="A"?p[0]:p[1], falling=p=>mode=="A"?p[1]:p[0];
+function next(){cur=pool[Math.random()*pool.length|0];$("target").textContent=shown(cur);
+  for(const c of cards)c.el.remove();cards=[];spawnT=.3}
+function spawn(){
+  const hasOk=cards.some(c=>c.ok);
+  let ok=!hasOk&&Math.random()<.45;
+  if(!hasOk&&cards.length>=2)ok=true;
+  let p=cur;
+  if(!ok){const same=pool.filter(q=>q!==cur&&q[2]==cur[2]&&!cards.some(c=>c.p===q));
+    const any=pool.filter(q=>q!==cur&&!cards.some(c=>c.p===q));
+    const src=same.length&&Math.random()<.7?same:any;if(!src.length)return;p=src[Math.random()*src.length|0]}
+  const el=document.createElement("div");el.className="pk"+(mode=="B"?" kw":"");
+  const w=mode=="A"?Math.min(230,W()*.46):Math.min(170,W()*.36);
+  el.style.setProperty("--w",w+"px");el.style.setProperty("--c",COL[p[2]]);el.textContent=falling(p);F.appendChild(el);
+  let x,tries=0;do{x=Math.random()*(W()-w)}while(tries++<8&&cards.some(c=>c.y<c.h+20&&Math.abs(c.x-x)<w));
+  const c={el,p,ok:p===cur,x,y:-el.offsetHeight,w,h:el.offsetHeight};c.y=-c.h;cards.push(c);place(c)}
+const place=c=>c.el.style.transform=`translate(${c.x}px,${c.y}px)`;
+const speed=()=>70+Math.min(score,600)*.22;
+function flash(cls){me.classList.add(cls);setTimeout(()=>me.classList.remove(cls),350)}
+function catchIt(c){
+  if(c.ok){combo++;score+=10+Math.min(combo,10)*2;flash("good");toast(combo>1?`정답! 콤보 ${combo}`:"정답!");next()}
+  else{lives--;combo=0;flash("hit");wrong.push([c.p,cur]);
+    toast(`✗ ${c.p[0]} = ${c.p[1]}`);c.el.remove();cards.splice(cards.indexOf(c),1);
+    if(lives<=0)end()}
+  hud()}
+function loop(t){
+  if(st!="play")return;
+  const dt=Math.min(.05,(t-last)/1000||0);last=t;
+  const mv=(keys.ArrowLeft||keys.a||keys.A||keys.L?-1:0)+(keys.ArrowRight||keys.d||keys.D||keys.R?1:0);
+  px=Math.max(0,Math.min(W()-92,px+mv*420*dt));me.style.transform=`translateX(${px}px)`;
+  spawnT-=dt;if(spawnT<=0&&cards.length<4){spawn();spawnT=Math.max(.7,1.5-score/500)}
+  const v=speed(),top=H()-14-56;
+  for(const c of [...cards]){c.y+=v*dt;place(c);
+    if(c.y+c.h>=top&&c.y+c.h<=top+30&&c.x+c.w>px+10&&c.x<px+82){catchIt(c);if(st!="play")return;continue}
+    if(c.y>H()){c.el.remove();cards.splice(cards.indexOf(c),1);if(c.ok){combo=0;hud();toast("놓쳤다! 다시 떨어져요")}}}
+  requestAnimationFrame(loop)}
+function start(){
+  pool=[];for(const c of on)for(const p of D[c])pool.push([p[0],p[1],c]);
+  if(pool.length<3)return;
+  score=0;lives=3;combo=0;wrong=[];hud();$("over").classList.remove("on");$("msg").style.display="none";
+  document.body.classList.add("playing");scrollTo(0,0);px=(W()-92)/2;st="play";$("pz").textContent="일시정지";next();last=performance.now();requestAnimationFrame(loop)}
+function end(){st="over";
+  if(score>best){best=score;try{localStorage.setItem("law-best",best)}catch(e){}}
+  $("ovS").textContent=score+"점";$("ovB").textContent="최고 기록 "+best+"점";
+  $("review").innerHTML=wrong.length?wrong.map(([g,t])=>`<div>받은 것: <b></b> = <span></span><br>정답: <b></b> = <span></span></div>`).join(""):"<div>틀린 것 없음!</div>";
+  [...$("review").children].forEach((d,i)=>{if(!wrong.length)return;const [g,t]=wrong[i],b=d.querySelectorAll("b"),s=d.querySelectorAll("span");
+    b[0].textContent=g[0];s[0].textContent=g[1];b[1].textContent=t[0];s[1].textContent=t[1]});
+  $("over").classList.add("on")}
+function pause(){if(st=="play"){st="pause";$("pz").textContent="계속";$("msg").style.display="";$("msg").firstElementChild.textContent="일시정지"}
+  else if(st=="pause"){st="play";$("pz").textContent="일시정지";$("msg").style.display="none";last=performance.now();requestAnimationFrame(loop)}}
+$("go").onclick=start;$("again").onclick=start;$("pz").onclick=pause;
+$("menu").onclick=()=>{st="idle";for(const c of cards)c.el.remove();cards=[];document.body.classList.remove("playing");$("over").classList.remove("on");$("msg").style.display="";$("msg").firstElementChild.textContent="시작을 눌러 수신 대기";$("target").textContent="시작을 누르세요"};
+addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();keys[e.key]=1;
+  if(e.key==" "&&st!="play"&&st!="pause")start();if(e.key=="p"||e.key=="P"||e.key=="Escape")pause()});
+addEventListener("keyup",e=>keys[e.key]=0);
+F.addEventListener("pointermove",e=>{if(st!="play")return;const r=F.getBoundingClientRect();px=Math.max(0,Math.min(W()-92,e.clientX-r.left-46))});
+F.addEventListener("pointerdown",e=>{const r=F.getBoundingClientRect();if(st=="play")px=Math.max(0,Math.min(W()-92,e.clientX-r.left-46))});
+for(const k of ["L","R"]){const b=$(k);b.onpointerdown=e=>{e.preventDefault();keys[k]=1};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>keys[k]=0}
+px=(W()-92)/2;me.style.transform=`translateX(${px}px)`;hud();
+}
+</script>
+</body>
+</html>
